@@ -3,7 +3,7 @@
 
 A stdlib-only program that draws a 1024x1024 newspaper front page
 summing up the world news of 3 December 2026 and writes it to
-./output/entry.png. No fonts, no images, no network at runtime:
+$MAKEFUN_OUTPUT_DIR/entry.png (default /output/entry.png). No fonts, no images, no network at runtime:
 every letter comes from a hand-built 5x7 bitmap font and every
 picture from geometric drawing primitives. Output is fully
 deterministic: the same input always produces the same PNG bytes.
@@ -714,10 +714,12 @@ def build():
 
 
 def main():
-    here = os.path.dirname(os.path.abspath(__file__))
-    outdir = os.path.join(here, 'output')
-    os.makedirs(outdir, exist_ok=True)
-    path = os.path.join(outdir, 'entry.png')
+    # The grader runs `python3 -P -s /bot/main.py` with cwd=/ and /bot
+    # read-only, writing to the /output mount (MAKEFUN_OUTPUT_DIR). Never
+    # write next to main.py: /bot is read-only, so makedirs there fails
+    # and the run exits 1 (v4 was rejected for exactly this).
+    outdir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    path = os.path.join(outdir, "entry.png")
     cv = build()
     size = write_png(cv, path)
     print('wrote %s (%d bytes)' % (path, size))
